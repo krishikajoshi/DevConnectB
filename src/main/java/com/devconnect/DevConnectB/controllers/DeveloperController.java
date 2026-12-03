@@ -1,6 +1,7 @@
 package com.devconnect.DevConnectB.controllers;
 
 import com.devconnect.DevConnectB.model.Developer;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -20,5 +21,15 @@ public class DeveloperController {
     @GetMapping
     public List<Developer> getAllDevelopers() {
         return new ArrayList<>(developerStore.values());
+    }
+
+    // GET /api/v1/developers/{id} -> one developer, or 404 if not found
+    @GetMapping("/{id}")
+    public ResponseEntity<Developer> getDeveloperById(@PathVariable Long id) {
+        Developer developer = developerStore.get(id);
+        if (developer == null) {
+            return ResponseEntity.notFound().build(); // 404
+        }
+        return ResponseEntity.ok(developer); // 200
     }
 }
