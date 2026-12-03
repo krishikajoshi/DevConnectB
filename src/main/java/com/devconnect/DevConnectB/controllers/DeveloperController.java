@@ -41,6 +41,13 @@ public class DeveloperController {
     // POST /api/v1/developers -> create a developer from the JSON body
     @PostMapping
     public ResponseEntity<Developer> createDeveloper(@RequestBody Developer developer) {
+        // Email must be unique: return 409 Conflict if it is already used
+        for (Developer existing : developerStore.values()) {
+            if (existing.getEmail() != null && existing.getEmail().equalsIgnoreCase(developer.getEmail())) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).build(); // 409
+            }
+        }
+
         developer.setId(idCounter.getAndIncrement());
         developerStore.put(developer.getId(), developer);
         return ResponseEntity.status(HttpStatus.CREATED).body(developer); // 201
