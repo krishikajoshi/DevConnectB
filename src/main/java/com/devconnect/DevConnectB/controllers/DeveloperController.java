@@ -1,6 +1,7 @@
 package com.devconnect.DevConnectB.controllers;
 
 import com.devconnect.DevConnectB.model.Developer;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -8,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 @RestController
 @RequestMapping("/api/v1/developers")
@@ -16,6 +18,9 @@ public class DeveloperController {
     // In-memory storage: data is lost when the app restarts.
     // ConcurrentHashMap is thread-safe, so it is safe when many requests come at once.
     private final Map<Long, Developer> developerStore = new ConcurrentHashMap<>();
+
+    // Generates unique ids: 1, 2, 3, ... (AtomicLong is thread-safe)
+    private final AtomicLong idCounter = new AtomicLong(1);
 
     // GET /api/v1/developers -> list of all developers
     @GetMapping
@@ -31,5 +36,13 @@ public class DeveloperController {
             return ResponseEntity.notFound().build(); // 404
         }
         return ResponseEntity.ok(developer); // 200
+    }
+
+    // POST /api/v1/developers -> create a developer from the JSON body
+    @PostMapping
+    public ResponseEntity<Developer> createDeveloper(@RequestBody Developer developer) {
+        developer.setId(idCounter.getAndIncrement());
+        developerStore.put(developer.getId(), developer);
+        return ResponseEntity.status(HttpStatus.CREATED).body(developer); // 201
     }
 }
