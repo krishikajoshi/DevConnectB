@@ -52,4 +52,30 @@ public class DeveloperController {
         developerStore.put(developer.getId(), developer);
         return ResponseEntity.status(HttpStatus.CREATED).body(developer); // 201
     }
+
+    // GET /api/v1/developers/search?skill=Java -> developers who have that skill
+    @GetMapping("/search")
+    public List<Developer> searchBySkill(@RequestParam String skill) {
+        List<Developer> result = new ArrayList<>();
+        for (Developer developer : developerStore.values()) {
+            for (String s : developer.getSkills()) {
+                if (s.equalsIgnoreCase(skill)) {
+                    result.add(developer);
+                    break;
+                }
+            }
+        }
+        return result;
+    }
+
+    // PUT /api/v1/developers/{id} -> replace the whole developer, or 404 if not found
+    @PutMapping("/{id}")
+    public ResponseEntity<Developer> replaceDeveloper(@PathVariable Long id, @RequestBody Developer developer) {
+        if (!developerStore.containsKey(id)) {
+            return ResponseEntity.notFound().build(); // 404
+        }
+        developer.setId(id); // keep the same id
+        developerStore.put(id, developer);
+        return ResponseEntity.ok(developer); // 200
+    }
 }
